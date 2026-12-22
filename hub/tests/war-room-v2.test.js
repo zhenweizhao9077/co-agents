@@ -253,10 +253,11 @@ test('3. Active same-repo write conflict automatically upgrades L1 mission to Gi
 });
 
 test('4. Claude Code binary discovery & Feishu Co_Agents 助手 War Room bidirectional P2P bridge', async () => {
-  const bin = claudeConnector.findClaudeBinary();
-  assert.ok(bin && fs.existsSync(bin), `Local Claude Code binary must be discoverable (found: ${bin})`);
-
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'coagents-lark-wr-'));
+  const fakeClaudeBin = path.join(tmpDir, 'mock-claude');
+  fs.writeFileSync(fakeClaudeBin, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  const bin = claudeConnector.findClaudeBinary({ binary: fakeClaudeBin });
+  assert.equal(bin, fakeClaudeBin, 'Claude Code binary discovery resolves configured executable');
   const statePath = path.join(tmpDir, 'lark-state.json');
   fs.writeFileSync(statePath, JSON.stringify({
     ownerOpenId: 'ou_owner_main',

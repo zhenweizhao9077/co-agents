@@ -836,53 +836,55 @@ test('10. Shadow 1-Seat Prevention: filters DSH native zstd subagents, Codex fal
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'co-shadow-subagent-'));
   try {
     // 10A) DSH native subagent (`origin: "subagent"`, `delegationDepth: 1`, `parentSession`) vs genuine top-level DSH session
-    const dshSessionsRoot = path.join(tmpRoot, 'dsh-sessions');
-    const wsDir = path.join(dshSessionsRoot, '--Users-test-Co_Agents--');
-    const writeDshZstd = (sid, lines) => {
-      const dir = path.join(wsDir, sid);
-      fs.mkdirSync(dir, { recursive: true });
-      const payload = zlib.zstdCompressSync(Buffer.from(lines.map(x => JSON.stringify(x)).join('\n') + '\n', 'utf8'));
-      fs.writeFileSync(path.join(dir, 'session.v4.jsonl.zstd'), payload);
-    };
+    if (typeof zlib.zstdCompressSync === 'function' && typeof zlib.zstdDecompressSync === 'function') {
+      const dshSessionsRoot = path.join(tmpRoot, 'dsh-sessions');
+      const wsDir = path.join(dshSessionsRoot, '--Users-test-Co_Agents--');
+      const writeDshZstd = (sid, lines) => {
+        const dir = path.join(wsDir, sid);
+        fs.mkdirSync(dir, { recursive: true });
+        const payload = zlib.zstdCompressSync(Buffer.from(lines.map(x => JSON.stringify(x)).join('\n') + '\n', 'utf8'));
+        fs.writeFileSync(path.join(dir, 'session.v4.jsonl.zstd'), payload);
+      };
 
-    writeDshZstd('parent-top-001', [
-      { type: 'session', version: 4, id: 'parent-top-001', createdAt: Date.now() - 5000, cwd: '/tmp/repo', delegationDepth: 0 },
-      { type: 'user/message', time: Date.now() - 4500, data: { source: { kind: 'user' }, content: [{ type: 'text', text: '真实独立单工位查询任务' }] } },
-      { type: 'assistant/message', time: Date.now() - 4000, data: { content: [{ type: 'text', text: '已完成独立查询。' }] } }
-    ]);
+      writeDshZstd('parent-top-001', [
+        { type: 'session', version: 4, id: 'parent-top-001', createdAt: Date.now() - 5000, cwd: '/tmp/repo', delegationDepth: 0 },
+        { type: 'user/message', time: Date.now() - 4500, data: { source: { kind: 'user' }, content: [{ type: 'text', text: '真实独立单工位查询任务' }] } },
+        { type: 'assistant/message', time: Date.now() - 4000, data: { content: [{ type: 'text', text: '已完成独立查询。' }] } }
+      ]);
 
-    writeDshZstd('subagent-shadow-002', [
-      {
-        type: 'session',
-        version: 4,
-        id: 'subagent-shadow-002',
-        createdAt: Date.now() - 2000,
-        cwd: '/tmp/repo',
-        parentSession: 'eb4a65cb-d1b1-4b73-9bdd-8863da1454bc',
-        origin: 'subagent',
-        delegationDepth: 1
-      },
-      { type: 'subagent/descriptor', seq: 0, time: Date.now() - 1990, data: { mode: 'continuable', provider: 'spawn', label: '审查后端改动与接口' } },
-      { type: 'user/message', time: Date.now() - 1900, data: { source: { kind: 'user' }, content: [{ type: 'text', text: '只读独立审查 /Users/demo/Desk' }] } },
-      { type: 'assistant/message', time: Date.now() - 1000, data: { content: [{ type: 'text', text: '同意当前优先级，无异议。' }] } }
-    ]);
+      writeDshZstd('subagent-shadow-002', [
+        {
+          type: 'session',
+          version: 4,
+          id: 'subagent-shadow-002',
+          createdAt: Date.now() - 2000,
+          cwd: '/tmp/repo',
+          parentSession: 'eb4a65cb-d1b1-4b73-9bdd-8863da1454bc',
+          origin: 'subagent',
+          delegationDepth: 1
+        },
+        { type: 'subagent/descriptor', seq: 0, time: Date.now() - 1990, data: { mode: 'continuable', provider: 'spawn', label: '审查后端改动与接口' } },
+        { type: 'user/message', time: Date.now() - 1900, data: { source: { kind: 'user' }, content: [{ type: 'text', text: '只读独立审查 /Users/demo/Desk' }] } },
+        { type: 'assistant/message', time: Date.now() - 1000, data: { content: [{ type: 'text', text: '同意当前优先级，无异议。' }] } }
+      ]);
 
-    const visibleDsh = dshConnector.listDshSessions({ id: 'dsh', sessionsDir: dshSessionsRoot }, 20);
-    assert.deepEqual(
-      visibleDsh.map(s => s.rawId),
-      ['parent-top-001'],
-      'DSH native subagent zstd sessions must never appear as standalone 1-seat offices'
-    );
+      const visibleDsh = dshConnector.listDshSessions({ id: 'dsh', sessionsDir: dshSessionsRoot }, 20);
+      assert.deepEqual(
+        visibleDsh.map(s => s.rawId),
+        ['parent-top-001'],
+        'DSH native subagent zstd sessions must never appear as standalone 1-seat offices'
+      );
 
-    const rawWithSubagents = dshConnector.listDshSessions({ id: 'dsh', sessionsDir: dshSessionsRoot }, 20, { includeSubagents: true });
-    const shadowEntry = rawWithSubagents.find(s => s.rawId === 'subagent-shadow-002');
-    assert.ok(shadowEntry);
-    assert.equal(shadowEntry.isSubagent, true);
-    assert.equal(
-      officeConsolidator.isOrchestrationSubordinateOrInternalSession(shadowEntry, {}),
-      true,
-      'Office consolidator also catches any subagent/parentSession-tagged item as a second line of defense'
-    );
+      const rawWithSubagents = dshConnector.listDshSessions({ id: 'dsh', sessionsDir: dshSessionsRoot }, 20, { includeSubagents: true });
+      const shadowEntry = rawWithSubagents.find(s => s.rawId === 'subagent-shadow-002');
+      assert.ok(shadowEntry);
+      assert.equal(shadowEntry.isSubagent, true);
+      assert.equal(
+        officeConsolidator.isOrchestrationSubordinateOrInternalSession(shadowEntry, {}),
+        true,
+        'Office consolidator also catches any subagent/parentSession-tagged item as a second line of defense'
+      );
+    }
 
     // 10B) Codex fallback `session_index.jsonl` filters internal Guardian review & subagent rollouts
     const codexHome = path.join(tmpRoot, 'codex-home');

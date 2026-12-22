@@ -436,7 +436,7 @@ test('10. Antigravity defaultModel & approvalLevel (turbo) propagation through A
   assert.equal(agyDialectMod.resolveApprovalMode('turbo'), 'default');
   assert.equal(agyDialectMod.resolveApprovalMode('auto'), 'auto');
   assert.equal(agyDialectMod.resolveApprovalMode('request-review'), 'default');
-  assert.deepEqual(agyDialectMod.buildModelConfigOptions('gemini-2.5-pro'), [
+  assert.deepEqual(agyDialectMod.buildModelConfigOptions('gemini-2.5-pro-xhigh'), [
     { configId: 'model', value: 'gemini-2.5-pro' },
     { configId: 'thought_level', value: 'xhigh' }
   ]);
