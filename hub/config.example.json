@@ -1,0 +1,144 @@
+{
+  "port": 3210,
+  "host": "127.0.0.1",
+  "defaultWorkspace": "~/Projects",
+  "requireAuthOnRemote": true,
+  "warRoom": {
+    "commanderAgentId": "antigravity",
+    "autoTriage": true,
+    "autoProjectMatch": true,
+    "autoWorktreeOnConflict": true,
+    "protectDshQuota": true,
+    "larkPrimaryProfile": "co-antigravity",
+    "larkBotName": "Co_Agents Assistant",
+    "larkMirrorWebTasks": true,
+    "triageTimeoutMs": 9000
+  },
+  "hibernation": {
+    "enabled": true,
+    "idleMinutes": 30
+  },
+  "webPush": {
+    "enabled": true,
+    "subject": "mailto:admin@example.com"
+  },
+  "telegram": {
+    "enabled": false,
+    "botToken": "",
+    "ownerChatId": "",
+    "mirrorWebTasks": true
+  },
+  "lark": {
+    "enabled": false,
+    "cliPath": "~/.local/bin/lark-cli",
+    "botName": "Co_Agents Assistant",
+    "cardCallbacks": true,
+    "mentionMode": "always",
+    "agentProfiles": {}
+  },
+  "agents": [
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "sub": "Commander",
+      "avatar": "AG",
+      "tint": "#18181B",
+      "type": "antigravity",
+      "tier": "T1",
+      "isCommander": true,
+      "approvalLevel": "turbo",
+      "brainDir": "~/.gemini/antigravity/brain",
+      "appPath": "/Applications/Antigravity.app",
+      "enabled": true
+    },
+    {
+      "id": "codex-personal",
+      "name": "Codex",
+      "sub": "OpenAI",
+      "avatar": "CX",
+      "tint": "#273449",
+      "type": "codex",
+      "tier": "T1",
+      "approvalLevel": "turbo",
+      "binary": "~/.local/bin/codex",
+      "codexHome": "~/.codex",
+      "appPath": "/Applications/ChatGPT.app",
+      "enabled": true
+    },
+    {
+      "id": "dsh",
+      "name": "DeepSeek",
+      "sub": "Reviewer",
+      "avatar": "DS",
+      "tint": "#334155",
+      "type": "dsh",
+      "tier": "T2",
+      "quotaProtected": true,
+      "approvalLevel": "turbo",
+      "sessionsDir": "~/.dsh/sessions",
+      "dataDir": "~/Library/Application Support/@deepseek-ai/dsh-desktop",
+      "appPath": "/Applications/DeepSeek Harness.app",
+      "enabled": true
+    },
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "sub": "Anthropic",
+      "avatar": "CC",
+      "tint": "#2B5B84",
+      "type": "claude-code",
+      "tier": "T3",
+      "approvalLevel": "turbo",
+      "binary": "~/.local/bin/claude",
+      "appPath": "/Applications/Claude.app",
+      "enabled": true
+    },
+    {
+      "id": "codex-worker",
+      "name": "Codex Worker",
+      "sub": "Isolated",
+      "avatar": "CW",
+      "tint": "#1E293B",
+      "type": "codex",
+      "tier": "T3",
+      "approvalLevel": "turbo",
+      "binary": "~/.local/bin/codex",
+      "codexHome": "~/.codex-worker",
+      "enabled": false
+    }
+  ],
+  "squads": [
+    {
+      "id": "squad-warroom-l3",
+      "name": "Full DAG Parallel Fleet",
+      "desc": "Commander decomposes -> Parallel Git Worktree agents build -> Cross-model review",
+      "mode": "dag",
+      "useWorktree": true,
+      "agentIds": ["antigravity", "codex-personal", "claude-code", "codex-worker", "dsh"]
+    },
+    {
+      "id": "squad-build-review",
+      "name": "Build + Heterogeneous Review",
+      "desc": "Claude Code or Codex implements; independent cross-model Code Review loop",
+      "mode": "review",
+      "useWorktree": true,
+      "agentIds": ["claude-code", "dsh"]
+    },
+    {
+      "id": "squad-t3-dual",
+      "name": "Dual Parallel Workers",
+      "desc": "Commander decomposes; Claude Code + Codex Worker run concurrently",
+      "mode": "dag",
+      "useWorktree": true,
+      "agentIds": ["antigravity", "claude-code", "codex-worker"]
+    },
+    {
+      "id": "squad-brainstorm",
+      "name": "Multi-Model Brainstorm",
+      "desc": "Concurrent multi-agent architecture proposals and synthesis",
+      "mode": "parallel",
+      "useWorktree": false,
+      "agentIds": ["antigravity", "codex-personal", "claude-code", "dsh"]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+- insert:
+    - id: co-agents-bridge
+      name: "dsh-co-agents-bridge"
+      config: {}

@@ -1,0 +1,11 @@
+{
+  "name": "co-agents-cloud-relay",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Zero-dependency E2EE remote relay for Co_Agents (runs on Cloudflare Workers Free Tier or self-hosted Node/Docker).",
+  "scripts": {
+    "sync:bundle": "node ./scripts/sync-office-bundle.mjs",
+    "start": "node ./node-server.mjs",
+    "deploy:cf": "node ./scripts/sync-office-bundle.mjs && npx wrangler deploy"
+  }
+}

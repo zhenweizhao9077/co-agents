@@ -1,0 +1,35 @@
+{
+  "name": "co-agents",
+  "version": "2.0.0",
+  "license": "Apache-2.0",
+  "description": "Zero-dependency local multi-agent War Room for Claude Code, OpenAI Codex, Antigravity & DeepSeek — with Git Worktree DAGs, 4-level security guardrails, Web Push PWA, Telegram & E2EE Cloud Relay.",
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "multi-agent",
+    "git-worktree",
+    "mcp",
+    "telegram-bot",
+    "web-push",
+    "e2ee"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "setup": "bash ./setup.sh",
+    "start": "node hub/server.js",
+    "mcp": "node hub/mcp-server.js",
+    "status": "bash ./scripts/status.sh",
+    "expose:https": "bash ./scripts/expose-https.sh",
+    "test": "node --test hub/tests/*.test.js scripts/*.test.mjs",
+    "verify:oss": "node scripts/verify-oss-hygiene.mjs",
+    "sync:office": "node cloud-relay-worker/scripts/sync-office-bundle.mjs",
+    "relay:selfhost": "node cloud-relay-worker/node-server.mjs",
+    "pair:cloud": "bash ./scripts/pair-cloud.sh",
+    "lark:add-agent": "bash ./scripts/add-lark-agent.sh",
+    "uninstall": "bash ./scripts/uninstall.sh"
+  }
+}

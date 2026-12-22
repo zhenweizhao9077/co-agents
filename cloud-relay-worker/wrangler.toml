@@ -1,0 +1,15 @@
+name = "co-agents-relay"
+main = "src/worker.ts"
+compatibility_date = "2025-01-01"
+
+[durable_objects]
+bindings = [
+  { name = "RELAY_DO", class_name = "CoAgentsRelayDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CoAgentsRelayDO"]
+
+# Set your private Relay API key via:
+#   npx wrangler secret put RELAY_API_KEY

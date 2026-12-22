@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Configure git identity for worktree tests
+        run: |
+          git config --global user.name "Co_Agents CI"
+          git config --global user.email "ci@co-agents.local"
+
+      - name: Verify OSS Hygiene & Bundle Parity
+        run: npm run verify:oss
+
+      - name: Run Automated Test Suite
+        run: npm test

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+logs/
+.DS_Store
+.env
+.env.*
+hub/config.json
+hub/data/
+hub/tests/.co_agents/
+.co_agents/
+.cloud-deploy/
+.wrangler/
+*.log
+*.tsbuildinfo
