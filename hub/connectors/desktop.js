@@ -36,12 +36,15 @@ function dispatchToDesktopAgent(agent, { prompt, cwd }) {
       `# Task for ${agent.name}\n\n- Workspace: ${workdir}\n- DispatchedAt: ${new Date().toISOString()}\n\n## Instruction\n\n${prompt}\n`,
       'utf8'
     );
-    // Copy prompt to macOS clipboard for instant paste if user opens the desktop app
-    try {
-      const pb = spawn('pbcopy');
-      pb.stdin.write(prompt);
-      pb.stdin.end();
-    } catch {}
+    // Copy prompt to macOS clipboard for instant paste if user opens the desktop app (skip during node --test & non-macOS)
+    if (process.platform === 'darwin' && !process.env.NODE_TEST_CONTEXT) {
+      try {
+        const pb = spawn('pbcopy', [], { stdio: ['pipe', 'ignore', 'ignore'] });
+        pb.on('error', () => {});
+        pb.stdin?.on('error', () => {});
+        pb.stdin?.end(String(prompt || ''));
+      } catch {}
+    }
     return {
       ok: true,
       note: `任务已投递至 ${path.join(workdir, '.co_agents/inbox/')}（供 ${agent.name} 通过 MCP 读取，同时已复制指令到剪贴板）。`
